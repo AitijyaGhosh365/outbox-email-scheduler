@@ -109,7 +109,9 @@ export default function ComposePage() {
   };
 
   const openPopover = () => {
-    setDraftTime(format(startAt ?? addDays(new Date(), 1), "yyyy-MM-dd'T'HH:mm"));
+    // Default the picker to today (not tomorrow) so quick picks and manual
+    // entries can't silently land on the wrong date.
+    setDraftTime(format(startAt ?? new Date(), "yyyy-MM-dd'T'HH:mm"));
     setPopoverOpen(true);
   };
 
