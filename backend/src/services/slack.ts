@@ -88,7 +88,7 @@ export async function saveIntegration(userId: string, oauth: SlackOAuthResponse)
       userId,
       teamId: team.id,
       teamName: team.name,
-      channelId: channelName || channelId || 'incoming-webhook',
+      channelId: channelId || 'incoming-webhook',
       channelName,
       botTokenEnc: encrypt(tokenToStore),
       scope: oauth.scope ?? env.SLACK_SCOPES,
@@ -96,7 +96,7 @@ export async function saveIntegration(userId: string, oauth: SlackOAuthResponse)
     update: {
       teamId: team.id,
       teamName: team.name,
-      channelId: channelName || channelId || 'incoming-webhook',
+      channelId: channelId || 'incoming-webhook',
       channelName,
       botTokenEnc: encrypt(tokenToStore),
       scope: oauth.scope ?? env.SLACK_SCOPES,
