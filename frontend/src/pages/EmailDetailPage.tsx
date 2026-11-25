@@ -39,7 +39,7 @@ export default function EmailDetailPage() {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex h-[52px] shrink-0 items-center gap-2 px-5">
+      <div className="flex h-[52px] shrink-0 items-center gap-2 px-3 sm:px-5">
         <IconButton label="Back" onClick={() => navigate(-1)}>
           <ArrowLeft className="h-4 w-4" />
         </IconButton>
@@ -85,7 +85,7 @@ export default function EmailDetailPage() {
         </div>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-10">
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-10 sm:px-5">
         <div className="mx-auto w-full max-w-[660px] pt-2">
           <div className="flex items-start gap-3">
             <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-500 text-[12px] font-semibold text-white">

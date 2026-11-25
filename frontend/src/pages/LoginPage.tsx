@@ -70,7 +70,7 @@ export default function LoginPage() {
 
   return (
     <div className="grid min-h-full place-items-center bg-[#FCFCFD] px-4">
-      <div className="w-[300px] rounded-lg border border-line bg-white px-6 py-7 shadow-card">
+      <div className="w-full max-w-[300px] rounded-lg border border-line bg-white px-6 py-7 shadow-card">
         <h1 className="mb-5 text-center text-[22px] font-bold tracking-tight">Login</h1>
 
         <button

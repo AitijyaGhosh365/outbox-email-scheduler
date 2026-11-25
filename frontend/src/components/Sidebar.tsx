@@ -6,9 +6,11 @@ import {
   Clock,
   ExternalLink,
   LogOut,
+  Menu,
   Send,
   Slack,
   Unplug,
+  X,
   Zap,
 } from 'lucide-react';
 import { api } from '../lib/api';
@@ -33,6 +35,7 @@ export function Sidebar() {
   const navigate = useNavigate();
   const [slackOpen, setSlackOpen] = useState(false);
   const [sendersOpen, setSendersOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const user = data?.user;
@@ -84,12 +87,45 @@ export function Sidebar() {
   };
 
   return (
-    <aside className="flex h-full w-[212px] shrink-0 flex-col border-r border-line bg-white">
-      <div className="px-3 pb-1 pt-[10px]">
-        <Link to="/" className="text-[22px] font-extrabold leading-none tracking-[-0.07em]">
-          ONE
-        </Link>
-      </div>
+    <>
+      {/* Mobile menu trigger (sidebar becomes a drawer below lg) */}
+      <button
+        onClick={() => setDrawerOpen(true)}
+        aria-label="Open menu"
+        className="fixed left-3 top-3 z-50 grid h-9 w-9 place-items-center rounded-lg border border-line bg-white shadow-card lg:hidden"
+      >
+        <Menu className="h-4 w-4 text-ink-700" />
+      </button>
+
+      {drawerOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-black/25 lg:hidden"
+          onClick={() => setDrawerOpen(false)}
+        />
+      )}
+
+      <aside
+        className={cn(
+          'fixed inset-y-0 left-0 z-40 flex h-full w-[212px] shrink-0 flex-col border-r border-line bg-white transition-transform duration-200 lg:static lg:translate-x-0',
+          drawerOpen ? 'translate-x-0' : '-translate-x-full',
+        )}
+      >
+        <div className="flex items-center justify-between px-3 pb-1 pt-[10px]">
+          <Link
+            to="/"
+            onClick={() => setDrawerOpen(false)}
+            className="text-[22px] font-extrabold leading-none tracking-[-0.07em]"
+          >
+            ONE
+          </Link>
+          <button
+            onClick={() => setDrawerOpen(false)}
+            aria-label="Close menu"
+            className="icon-btn lg:hidden"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
 
       {/* user chip */}
       <div className="mx-1.5 mt-1 flex items-center gap-2 rounded-lg px-1.5 py-1.5 hover:bg-[#FAFAFA]">
@@ -199,9 +235,10 @@ export function Sidebar() {
           <LogOut className="h-3.5 w-3.5" /> Logout
         </Button>
       </div>
+      </aside>
 
       <SendersModal open={sendersOpen} onClose={() => setSendersOpen(false)} />
-    </aside>
+    </>
   );
 }
 

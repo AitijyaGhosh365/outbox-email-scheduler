@@ -205,15 +205,15 @@ export default function ComposePage() {
   return (
     <div className="flex h-full flex-col bg-white">
       {/* top bar */}
-      <div className="flex h-[52px] shrink-0 items-center gap-2 px-5">
+      <div className="flex h-[52px] shrink-0 items-center gap-2 px-3 sm:px-5">
         <IconButton label="Back" onClick={() => navigate(-1)}>
           <ArrowLeft className="h-4 w-4" />
         </IconButton>
-        <h1 className="text-[19px] font-medium tracking-tight text-ink-900">
+        <h1 className="min-w-0 flex-1 truncate text-[17px] font-medium tracking-tight text-ink-900 sm:text-[19px]">
           Compose New Email
         </h1>
 
-        <div className="ml-auto flex items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1.5">
           <IconButton label="Save draft" onClick={() => toast.success('Draft saved locally')}>
             <Pencil className="h-3.5 w-3.5" />
           </IconButton>
@@ -232,7 +232,7 @@ export default function ComposePage() {
         </div>
       </div>
 
-      <div className="relative min-h-0 flex-1 overflow-y-auto px-5 pb-10">
+      <div className="relative min-h-0 flex-1 overflow-y-auto px-4 pb-10 sm:px-5">
         <div className="mx-auto w-full max-w-[700px] pt-1">
           {/* From */}
           <Row label="From">
@@ -299,7 +299,7 @@ export default function ComposePage() {
           </Row>
 
           {recipients.length > 0 && (
-            <div className="-mt-1 pb-1 pl-[104px] text-[10.5px] text-ink-400">
+            <div className="-mt-1 pb-1 text-[10.5px] text-ink-400 sm:pl-[104px]">
               {recipients.length} email address{recipients.length === 1 ? '' : 'es'} detected
               {uploadStats?.duplicates ? ` · ${uploadStats.duplicates} duplicate(s) skipped` : ''}
               {uploadStats?.invalid ? ` · ${uploadStats.invalid} line(s) ignored` : ''}
@@ -317,8 +317,8 @@ export default function ComposePage() {
           </Row>
 
           {/* delay + hourly limit */}
-          <div className="flex items-center gap-3 py-3">
-            <span className="w-[104px] shrink-0 text-[11.5px] text-ink-500">
+          <div className="flex flex-wrap items-center gap-3 py-3">
+            <span className="shrink-0 text-[11.5px] text-ink-500 sm:w-[104px]">
               Delay between 2 emails
             </span>
             <input
@@ -326,13 +326,13 @@ export default function ComposePage() {
               onChange={(e) => setDelayMs(e.target.value.replace(/\D/g, '').slice(0, 6))}
               className="h-7 w-[62px] rounded-md border border-line bg-[#FAFAFA] text-center text-[11.5px] tabular-nums outline-none focus:border-brand-400"
             />
-            <span className="ml-3 w-[80px] shrink-0 text-[11.5px] text-ink-500">Hourly Limit</span>
+            <span className="shrink-0 text-[11.5px] text-ink-500">Hourly Limit</span>
             <input
               value={hourlyLimit}
               onChange={(e) => setHourlyLimit(e.target.value.replace(/\D/g, '').slice(0, 6))}
               className="h-7 w-[62px] rounded-md border border-line bg-[#FAFAFA] text-center text-[11.5px] tabular-nums outline-none focus:border-brand-400"
             />
-            <span className="ml-auto text-[10.5px] text-ink-400">
+            <span className="hidden text-[10.5px] text-ink-400 sm:ml-auto sm:block">
               ms between sends · emails/hour{sender?.hourlyLimit ? ` (sender cap ${sender.hourlyLimit})` : ''}
             </span>
           </div>
@@ -441,7 +441,7 @@ export default function ComposePage() {
 
         {/* Send Later popover */}
         {popoverOpen && (
-          <div className="absolute right-6 top-1 z-30 w-[266px] rounded-lg border border-line bg-white p-3 shadow-pop">
+          <div className="absolute right-2 top-1 z-30 w-[266px] rounded-lg border border-line bg-white p-3 shadow-pop sm:right-6">
             <div className="mb-2 flex items-center justify-between">
               <h3 className="text-[13px] font-semibold text-ink-900">Send Later</h3>
               <IconButton label="Close" onClick={() => setPopoverOpen(false)}>
@@ -514,7 +514,7 @@ export default function ComposePage() {
       </div>
 
       {/* footer status */}
-      <div className="flex h-10 shrink-0 items-center gap-2 border-t border-[#F3F4F6] px-5 text-[10.5px] text-ink-400">
+      <div className="flex h-10 shrink-0 items-center gap-2 border-t border-[#F3F4F6] px-3 text-[10.5px] text-ink-400 sm:px-5">
         {sending ? (
           <>
             <Spinner className="h-3 w-3" /> Scheduling…
@@ -536,8 +536,8 @@ export default function ComposePage() {
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-start gap-0 py-2.5">
-      <span className="w-[104px] shrink-0 pt-1.5 text-[11.5px] text-ink-500">{label}</span>
+    <div className="flex flex-col gap-1 py-2.5 sm:flex-row sm:items-start">
+      <span className="w-[104px] shrink-0 text-[11.5px] text-ink-500 sm:pt-1.5">{label}</span>
       <div className="min-w-0 flex-1">{children}</div>
     </div>
   );

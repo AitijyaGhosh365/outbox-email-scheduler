@@ -118,7 +118,7 @@ export default function EmailsPage({ tab }: { tab: 'scheduled' | 'sent' }) {
       </div>
 
       {(pageCount > 1 || total > 0) && !isLoading && (
-        <div className="flex h-10 shrink-0 items-center justify-between border-t border-[#F3F4F6] px-5 text-[11px] text-ink-400">
+        <div className="flex h-10 shrink-0 flex-wrap items-center justify-between gap-1 border-t border-[#F3F4F6] px-3 text-[11px] text-ink-400 sm:px-5">
           <span>
             {total === 0
               ? 'No results'
@@ -157,7 +157,7 @@ export default function EmailsPage({ tab }: { tab: 'scheduled' | 'sent' }) {
       )}
 
       {me?.quota && tab === 'scheduled' && me.quota.remaining < me.quota.limit * 0.1 && (
-        <div className="border-t border-amber-200 bg-amber-50 px-5 py-2 text-[11px] text-amber-800">
+        <div className="border-t border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-800 sm:px-5">
           Hourly send limit nearly reached ({me.quota.used}/{me.quota.limit}). Remaining emails
           will roll into the next hour window automatically.
         </div>

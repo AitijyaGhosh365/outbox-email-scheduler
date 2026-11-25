@@ -36,7 +36,7 @@ export function SearchHeader({
   }, [open]);
 
   return (
-    <div className="flex h-[52px] shrink-0 items-center gap-2 border-b border-[#F3F4F6] px-5">
+    <div className="flex h-[52px] shrink-0 items-center gap-2 border-b border-[#F3F4F6] px-3 sm:px-5">
       <div className="relative w-full max-w-[420px]">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-400" />
         <input

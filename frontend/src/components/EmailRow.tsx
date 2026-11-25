@@ -58,13 +58,13 @@ export function EmailRow({ email }: { email: EmailItem }) {
       tabIndex={0}
       onClick={() => navigate(`/emails/${email.id}`)}
       onKeyDown={(e) => e.key === 'Enter' && navigate(`/emails/${email.id}`)}
-      className="group flex h-11 w-full cursor-pointer items-center gap-3 border-b border-[#F6F7F8] px-5 text-left transition hover:bg-[#FAFBFC]"
+      className="group flex h-11 w-full cursor-pointer items-center gap-3 border-b border-[#F6F7F8] px-3 text-left transition hover:bg-[#FAFBFC] sm:px-5"
     >
-      <span className="w-[104px] shrink-0 truncate text-[12.5px] font-medium text-ink-900">
+      <span className="w-20 shrink-0 truncate text-[12.5px] font-medium text-ink-900 sm:w-[104px]">
         To: {email.toName?.trim() || email.toEmail.split('@')[0]}
       </span>
 
-      <span className="w-[132px] shrink-0">
+      <span className="w-[112px] shrink-0 overflow-hidden sm:w-[132px]">
         {isScheduled ? (
           <span className="inline-flex h-[22px] max-w-full items-center gap-1 whitespace-nowrap rounded-[5px] bg-[#FDF1E6] px-1.5 text-[11px] font-medium text-[#C2410C]">
             <Clock className="h-[10px] w-[10px] shrink-0" />
@@ -85,7 +85,7 @@ export function EmailRow({ email }: { email: EmailItem }) {
         {email.subject}
       </span>
 
-      <span className="min-w-0 flex-1 truncate text-[12.5px] text-ink-400">
+      <span className="hidden min-w-0 flex-1 truncate text-[12.5px] text-ink-400 md:block">
         {email.preview}
       </span>
 
