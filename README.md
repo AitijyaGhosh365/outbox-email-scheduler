@@ -2,6 +2,25 @@
 
 A production-shaped slice of ReachInbox: schedule cold-email campaigns through an API + dashboard, let **BullMQ delayed jobs** (no cron) drive delivery through **Ethereal SMTP**, throttle per sender with a **Redis-backed hourly limiter**, index everything in **Elasticsearch**, and warn the user on **Slack** the moment a sender hits their hourly cap.
 
+## 🎬 Demo video
+
+**https://youtu.be/7YWSrDlJJY4** (5 minutes)
+
+Watch the full loop on camera: Google login → compose a CSV-driven campaign → emails flip
+Scheduled → Sent and open in Ethereal → hourly limit defers the overflow → live Slack alert →
+**kill the worker, emails survive and flush on restart** → Bull Board live queue.
+
+## Architecture at a glance
+
+**The send pipeline, step by step:** the API writes the batch + one row per lead to Postgres,
+then registers every lead as a **BullMQ delayed job** (`jobId = em_<rowId>`, delay = scheduledAt − now)
+in Redis. When the delay elapses, the worker claims the row atomically
+(`SCHEDULED → SENDING`, one winner), checks the Redis hourly counter (atomic Lua), sends through
+Ethereal, marks it `SENT` with a preview link, and indexes it into Elasticsearch. If the hourly cap
+is hit, the job is `moveToDelayed`'d into the next hour window — order preserved, never dropped —
+and Slack is notified once per sender per hour. No cron anywhere: the only timers are BullMQ's
+delayed-set and a repair sweep that re-attaches *lost* jobs.
+
 ```
 ┌─────────────┐   POST /api/batches   ┌──────────────┐   addBulk(delay)   ┌───────────┐
 │  React SPA  │ ────────────────────► │ Express API  │ ─────────────────► │  Redis    │
@@ -354,7 +373,7 @@ every failure path.
 - ✅ Persist to Postgres — Prisma (`EmailBatch`, `ScheduledEmail`)
 - ✅ BullMQ delayed jobs, **no cron** — §6
 - ✅ Multiple senders via Ethereal SMTP — `Sender` table + From selector
-- ✅ Elasticsearch indexing + search — §9
+- ✅ Elasticsearch indexing + search — §9 (Postgres `ILIKE` fallback when ES is down)
 - ✅ Live BullMQ dashboard — `/admin/queues` (Bull Board)
 - ✅ Restart persistence, no duplicate sends — §7
 - ✅ Configurable worker concurrency — `WORKER_CONCURRENCY`
@@ -362,17 +381,25 @@ every failure path.
 - ✅ Emails/hour limit, configurable, Redis-backed, multi-worker safe — §8
 - ✅ Overflow delayed into the next window, order preserved, never dropped
 - ✅ Slack OAuth + live notification on limit hit, with disconnect/reconnect handling
-- ✅ 1000+ email behaviour defined — §8
+- ✅ Slack notifications deduped — one per sender per hour (`SET NX`), env fallbacks
+- ✅ 1000+ email behaviour defined and **measured** — §8 (~0.8 s to accept a 1000-lead batch)
 - ✅ Idempotency — §7
+- ✅ Star, cancel, retry, delete endpoints — `PATCH/POST/DELETE /api/emails/:id`
+- ✅ Startup + periodic repair sweep re-attaches orphaned delayed jobs
 
 **Frontend**
 - ✅ Real Google OAuth, redirect to dashboard, name/email/avatar + logout
 - ✅ Scheduled / Sent tabs, compose entry point
-- ✅ Compose: subject, body, CSV upload with detected-count, start time, delay, hourly limit
-- ✅ Scheduled table: email, subject, scheduled time, status
+- ✅ Compose: subject, rich-text body (toolbar + inline images), CSV upload with detected-count,
+  recipient chips + `+N` overflow, manual add-recipient input, start time (Send Later popover),
+  delay, hourly limit
+- ✅ Scheduled table: email, subject, scheduled time, status (orange clock chip)
 - ✅ Sent table: email, subject, sent time, status (sent/failed)
-- ✅ Star toggle, per-sender filter, sender management modal, cancel/retry/delete actions
+- ✅ Star toggle (persisted, optimistic), per-sender filter popover, sender management modal
+  (add/remove/set default/hourly cap), cancel/retry/delete hover actions
+- ✅ Search with debounce + Elasticsearch badge; email reading pane with “Open in Ethereal”
 - ✅ Loading states, empty states, error toasts, reusable components, typed APIs
+- ✅ Responsive: sidebar drawer + stacked compose rows below 1024 px
 
 ---
 
@@ -386,6 +413,7 @@ every failure path.
 │  ├─ prisma/schema.prisma     User, Sender, EmailBatch, ScheduledEmail, SlackIntegration
 │  ├─ prisma/seed.ts           demo user + sample rows
 │  ├─ scripts/load-test.ts     1000-email throughput/rate-limit harness
+│  ├─ scripts/reindex.ts       backfill every row into Elasticsearch
 │  └─ src/
 │     ├─ index.ts              API entrypoint (+ startup recovery)
 │     ├─ worker.ts             BullMQ worker (claim → limit → send → index)
