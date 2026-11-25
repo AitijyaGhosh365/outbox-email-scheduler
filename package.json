@@ -1,0 +1,19 @@
+{
+  "name": "outbox-email-scheduler",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Full-stack email job scheduler — Express + BullMQ + Postgres + Elasticsearch + React",
+  "scripts": {
+    "setup": "npm --prefix backend install && npm --prefix frontend install",
+    "infra:up": "docker compose up -d",
+    "infra:down": "docker compose down",
+    "infra:reset": "docker compose down -v",
+    "db:migrate": "npm --prefix backend run prisma:migrate",
+    "db:seed": "npm --prefix backend run seed",
+    "api": "npm --prefix backend run dev",
+    "worker": "npm --prefix backend run dev:worker",
+    "web": "npm --prefix frontend run dev",
+    "load-test": "npm --prefix backend run load-test",
+    "typecheck": "npm --prefix backend exec tsc -- --noEmit && npm --prefix frontend exec tsc -- --noEmit"
+  }
+}

@@ -1,0 +1,40 @@
+# dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# env & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# build output
+dist/
+build/
+*.tsbuildinfo
+
+# logs
+logs/
+*.log
+npm-debug.log*
+
+# prisma
+backend/prisma/migrations/dev.db*
+*.db
+*.db-journal
+backend/.ethereal-account.json
+
+# editor / os
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# misc
+coverage/
+.tmp/
+
+# local context & notes (reference images, cheat sheets) — not part of the app
+.opencode/
