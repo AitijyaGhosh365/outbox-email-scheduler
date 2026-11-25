@@ -75,7 +75,7 @@ emailsRouter.get('/', async (req, res, next) => {
         size: pageSize,
       });
 
-      if (esResult) {
+      if (esResult && esResult.ids.length > 0) {
         const rows = await prisma.scheduledEmail.findMany({
           where: {
             ...baseWhere,
@@ -94,6 +94,8 @@ emailsRouter.get('/', async (req, res, next) => {
         });
       }
 
+      // ES down OR zero hits (e.g. rows that were seeded before indexing
+      // existed) → transparent Postgres fallback.
       baseWhere.OR = [
         { toEmail: { contains: q, mode: 'insensitive' } },
         { toName: { contains: q, mode: 'insensitive' } },

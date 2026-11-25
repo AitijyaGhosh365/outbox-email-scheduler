@@ -11,6 +11,7 @@
  * Safe to re-run: everything is upserted on stable keys.
  */
 import { PrismaClient, EmailStatus } from '@prisma/client';
+import { indexEmail } from '../src/lib/elastic.js';
 
 const prisma = new PrismaClient();
 
@@ -160,6 +161,29 @@ async function main() {
   console.log(`  user:     ${user.email}`);
   console.log(`  senders:  ${senders.length}`);
   console.log(`  scheduled: ${sampleLeads.length}, sent history: ${sentSamples.length}`);
+
+  // Index the sample rows so Elasticsearch search finds them immediately.
+  const seededRows = await prisma.scheduledEmail.findMany({
+    where: { batchId: { in: [scheduledBatchId, sentBatchId] } },
+  });
+  for (const row of seededRows) {
+    await indexEmail({
+      emailId: row.id,
+      userId: row.userId,
+      batchId: row.batchId,
+      senderId: row.senderId,
+      senderEmail: DEMO_EMAIL,
+      toEmail: row.toEmail,
+      toName: row.toName,
+      subject: row.subject,
+      body: row.body,
+      status: row.status,
+      scheduledAt: row.scheduledAt.toISOString(),
+      sentAt: row.sentAt?.toISOString() ?? null,
+      createdAt: row.createdAt.toISOString(),
+    });
+  }
+  console.log(`  indexed:   ${seededRows.length} rows in Elasticsearch`);
 }
 
 main()
